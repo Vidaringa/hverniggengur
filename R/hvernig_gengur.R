@@ -31,6 +31,7 @@ fix_date <- function(string, quarterly = FALSE) {
 
 rikisstjornir_tbl <- tibble(
   date = as.Date(c(
+    "2028-12-01",  # Framtíðardagsetning til að framlengja tímalínu
     "2024-12-21",  # Kristrún Frostadóttir
     "2024-04-09",  # Bjarni Benediktsson 2 - sama flokkar og Katrín
     "2021-11-28",  # Katrín Jakobsdóttir 2 - endurnýjun
@@ -43,6 +44,7 @@ rikisstjornir_tbl <- tibble(
     "1995-04-23"   # Davíð Oddsson → Halldór Ásgrímsson → Geir (með Framsókn)
   )),
   government = c(
+    "Samfylkingin, Viðreisn, Flokkur fólksins",
     "Samfylkingin, Viðreisn, Flokkur fólksins",
     "Sjálfstæðisflokkur, Framsókn, Vinstri græn",
     "Sjálfstæðisflokkur, Framsókn, Vinstri græn",
@@ -97,7 +99,8 @@ vnv_tbl <- read_csv2("https://px.hagstofa.is:443/pxis/sq/d37f3711-20e0-47ef-924b
   )
 
 # Atvinnuleysi og starfandi
-vmsk_tbl <- read_csv2("https://px.hagstofa.is:443/pxis/sq/8b9531d3-8044-4da0-80c4-d3e25bda3de5") |> 
+vmsk_tbl <- read_csv2("data/vinnumarkadur.csv") |>
+  select(date, mannfjoldi, atvinnulausir, starfandi) |> 
   set_names("date", "mannfjoldi", "atvinnulausir", "starfandi") |> 
   mutate(
     atvinnuleysi = atvinnulausir / mannfjoldi,

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hvernig gengur ríkisstjórninni?</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--now:#257de0;--cmp:#f47230;--ctx:#c9c9c9;--ring:rgba(11,11,11,.1)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--now:#338ced;--cmp:#e76624;--ctx:#505050;--ring:rgba(255,255,255,.1)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 24px 56px}
+h1{font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lede{font-size:1.1rem;max-width:68ch;margin:0 0 28px;color:var(--ink2)}
+.lede b{color:var(--ink);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:18px;font-size:.92rem}
+.key{display:inline-flex;align-items:center;gap:8px}
+.key i{width:22px;height:0;border-top:3px solid;border-radius:2px;flex:none}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 10px;max-width:100%}
+select:focus-visible,svg:focus-visible,summary:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}main{padding:28px 16px 40px}.bar label{flex-wrap:wrap;width:100%;min-width:0}select{width:100%}}
+.card{position:relative;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:18px 18px 10px;min-width:0}
+.card h2{font-size:1rem;font-weight:600;margin:0}
+.big{font-size:2rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;margin-top:4px}
+.sub{font-size:.84rem;color:var(--ink2);min-height:2.6em}
+svg{display:block;width:100%;height:220px;margin-top:8px;touch-action:pan-y}
+svg text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+svg text.v{fill:var(--ink);font-weight:600}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:.8rem;box-shadow:0 4px 16px rgba(0,0,0,.14);width:max-content;max-width:min(340px,calc(100% - 8px))}
+.tip p{margin:0 0 4px;color:var(--ink2)}
+.tip div{display:flex;align-items:center;gap:8px;line-height:1.55}
+.tip i{width:14px;border-top:3px solid;flex:none}
+.tip b{min-width:4.6em;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.tip span{color:var(--ink2)}
+details{margin-top:24px}
+summary{cursor:pointer;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.88rem;margin-top:12px;width:100%;background:var(--surface)}
+th,td{padding:8px 12px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--ink2);font-weight:600}
+.notes{margin-top:24px;font-size:.86rem;color:var(--ink2);max-width:85ch}
+.notes p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hvernig gengur ríkisstjórninni?</h1>
+<p class="lede" id="lede"></p>
+<div class="bar">
+  <span class="key"><i style="border-color:var(--now)"></i><span id="nuheiti"></span></span>
+  <label class="key"><i style="border-color:var(--cmp)"></i>Bera saman við <select id="val"></select></label>
+  <span class="key"><i style="border-color:var(--ctx)"></i>Aðrar stjórnir</span>
+</div>
+<div class="grid" id="grid"></div>
+<details><summary>Tölurnar í töflu</summary><p class="sub" id="tcap" style="margin:8px 0 0"></p><div class="scroll"><table id="tafla"></table></div></details>
+<div class="notes">
+<p><b>Svona er lesið:</b> Allar línur byrja í núlli þegar stjórnin tekur við og sýna breytinguna síðan þá, í allt að 48 mánuði. Samfellt samstarf sömu flokka telst ein stjórn. Stjórn er sleppt ef gögnin ná ekki aftur að upphafi hennar.</p>
+<p><b>Skilgreiningar:</b> Atvinnuleysi er hlutfall af vinnuafli og starfandi hlutfall af mannfjölda 16–74 ára, hvort tveggja leitni. Meginvextir eru staða í lok mánaðar. Kaupmáttur er ráðstöfunartekjur á mann á föstu verðlagi. Kaupmáttur og landsframleiðsla eru meðaltal síðustu fjögurra ársfjórðunga. Nýjustu tölur geta breyst við endurskoðun.</p>
+<p><b>Heimildir:</b> Hagstofa Íslands og Seðlabanki Íslands. Samanburðurinn lýsir þróun á valdatíma stjórna en segir ekki til um hvað olli henni.</p>
+</div>
+</main>
+<script>
+const G=/*GOGN*/null;
+const NU='KF24';
+const R=[
+ {k:'verdlag',t:'Verðlag',e:'%',l:'Breyting á vísitölu neysluverðs'},
+ {k:'vextir',t:'Meginvextir Seðlabankans',e:'pp',s:1,l:'Breyting'},
+ {k:'atvinnuleysi',t:'Atvinnuleysi',e:'pp',s:1,l:'Breyting'},
+ {k:'starfandi',t:'Hlutfall starfandi',e:'pp',s:1,l:'Breyting'},
+ {k:'kaupmattur',t:'Kaupmáttur ráðstöfunartekna á mann',e:'%',q:1,l:'Breyting'},
+ {k:'vlf',t:'Landsframleiðsla á mann',e:'%',q:1,l:'Breyting á föstu verðlagi'}];
+const MAN=['janúar','febrúar','mars','apríl','maí','júní','júlí','ágúst','september','október','nóvember','desember'];
+const st=Object.fromEntries(G.stjornir.map(s=>[s.id,s]));
+const ar=s=>{const a=s.upphaf.slice(0,4);if(!s.lok)return a+'–';const d=new Date(s.lok);d.setUTCDate(d.getUTCDate()+1);const b=''+d.getUTCFullYear();return a===b?a:a+'–'+b};
+const heiti=s=>s.radherrar+' ('+ar(s)+')';
+const tala=(v,n=1)=>Math.abs(v).toFixed(n).replace('.',',');
+const dec=r=>r.k==='vextir'?2:1;
+const br=(v,r)=>{const t=tala(v,dec(r));const z=!/[1-9]/.test(t);return(z?'':v>0?'+':'−')+t+(r.e==='%'?'%':' pr.st.')};
+const dags=(iso,q)=>{const[y,m]=iso.split('-');return q?((+m-1)/3+1)+'. ársfj. '+y:MAN[m-1]+' '+y};
+const el=(t,a={},x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const $=i=>document.getElementById(i);
+const arr=v=>Array.isArray(v)?v:[v];
+for(const r of R)for(const id in G.radir[r.k]){const s=G.radir[r.k][id];for(const k in s)s[k]=arr(s[k])}
+const nu=r=>{const s=G.radir[r.k][NU];return{m:s.m.at(-1),d:s.d.at(-1),a:s.stig[0],b:s.stig.at(-1)}};
+const vid=(r,id,m)=>{const s=G.radir[r.k][id];if(!s)return null;const i=s.m.indexOf(m);return i<0?null:s.d[i]};
+
+// Inngangur, ritaður út frá gögnunum
+{const v=nu(R[0]),w=nu(R[1]),u=nu(R[2]),k=nu(R[4]);const L=$('lede');
+ const b=x=>h('b','',x);const up=(x,a,c)=>x>0?a:c;const s=st[NU];
+ L.append('Frá því að stjórn Kristrúnar Frostadóttur tók við í '+dags(s.upphaf)+' hefur verðlag '+up(v.d,'hækkað','lækkað')+' um ',b(tala(v.d)+'%'),
+ ' og atvinnuleysi farið úr ',b(tala(u.a)+'%'),' í ',b(tala(u.b)+'%'),'. Meginvextir eru ',b(tala(w.b,2)+'%'),', voru ',b(tala(w.a,2)+'%'),
+ ', og kaupmáttur á mann hefur '+up(k.d,'aukist','minnkað')+' um ',b(tala(k.d)+'%'),'.');
+ $('nuheiti').textContent=heiti(s)}
+const sel=$('val');
+for(const s of [...G.stjornir].reverse())if(s.id!==NU){const o=h('option','',heiti(s)+' · '+s.flokkar);o.value=s.id;sel.append(o)}
+sel.value='KJ17';
+
+function ticks(a,b){const raw=(b-a)/4,p=10**Math.floor(Math.log10(raw));const s=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);const o=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+1e-9;t+=s)o.push(+t.toFixed(6));return o}
+
+function card(r){
+ const c=h('section','card'),n=nu(r);
+ c.append(h('h2','',r.t),h('div','big',br(n.d,r)));
+ const sub=h('div','sub');c.append(sub);
+ const svg=el('svg',{tabindex:0,role:'img'});c.append(svg);
+ const tip=h('div','tip');tip.hidden=true;c.append(tip);
+ let geo,cur=null;
+ function draw(){
+  const cmp=sel.value,S=G.radir[r.k],cv=vid(r,cmp,n.m);
+  const lvl=r.s?'Úr '+tala(n.a,dec(r))+'% í '+tala(n.b,dec(r))+'%, ':r.l+', ';
+  const d=G.sidast[r.k];
+  sub.textContent=lvl+dags(d,r.q)+'. '+(!S[cmp]?'Gögn vantar fyrir samanburðarstjórnina.':cv==null?'Samanburðarstjórnin sat skemur.':'Samanburður á sama tíma: '+br(cv,r)+(r.e==='%'?'.':''));
+  svg.setAttribute('aria-label',r.t+': '+br(n.d,r)+' eftir '+n.m+' mánuði. Örvalyklar sýna gildi.');
+  const W=svg.clientWidth||340,H=220,l=40,rt=12,t=10,b=36;
+  const all=Object.values(S).flatMap(s=>s.d);let lo=Math.min(0,...all),hi=Math.max(0,...all);const pad=(hi-lo)*.05;lo-=lo<0?pad:0;hi+=hi>0?pad:0;
+  const x=m=>l+m/48*(W-l-rt),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+  geo={x,y,W,H,t,b,l,rt};
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.replaceChildren();
+  for(const k of ticks(lo,hi)){svg.append(el('line',{x1:l,x2:W-rt,y1:y(k),y2:y(k),stroke:k===0?'var(--axis)':'var(--grid)'}));
+   svg.append(el('text',{x:l-8,y:y(k)+4,'text-anchor':'end'},(k<0?'−':'')+String(Math.abs(k)).replace('.',',')+(r.e==='%'?'%':'')))}
+  for(const m of[0,12,24,36,48])svg.append(el('text',{x:x(m),y:H-b+18,'text-anchor':m===48?'end':m===0?'start':'middle'},m));
+  svg.append(el('text',{x:(l+W-rt)/2,y:H-2,'text-anchor':'middle'},'Mánuðir frá upphafi stjórnar'));
+  const ord=Object.keys(S).sort((a,b)=>(a===NU?2:a===cmp?1:0)-(b===NU?2:b===cmp?1:0));
+  for(const id of ord){const s=S[id],f=id===NU?'var(--now)':id===cmp?'var(--cmp)':'var(--ctx)';
+   svg.append(el('path',{d:s.m.map((m,i)=>(i?'L':'M')+x(m).toFixed(1)+' '+y(s.d[i]).toFixed(1)).join(''),fill:'none',stroke:f,'stroke-width':id===NU?3:id===cmp?2:1.5,'stroke-linejoin':'round','stroke-linecap':'round'}))}
+  svg.append(el('circle',{cx:x(n.m),cy:y(n.d),r:5,fill:'var(--now)',stroke:'var(--surface)','stroke-width':2}));
+  geo.hl=el('line',{y1:t,y2:H-b,stroke:'var(--ink2)',visibility:'hidden'});svg.append(geo.hl);
+ }
+ function show(m){cur=m;const S=G.radir[r.k],cmp=sel.value;
+  geo.hl.setAttribute('x1',geo.x(m));geo.hl.setAttribute('x2',geo.x(m));geo.hl.setAttribute('visibility','visible');
+  const rows=Object.keys(S).map(id=>({id,v:vid(r,id,m)})).filter(o=>o.v!=null).sort((a,b)=>b.v-a.v);
+  tip.replaceChildren(h('p','',m===0?'Við upphaf':'Eftir '+m+' mánuði'));
+  for(const o of rows){const d=h('div'),i=h('i');i.style.borderColor=o.id===NU?'var(--now)':o.id===cmp?'var(--cmp)':'var(--ctx)';d.append(i,h('b','',br(o.v,r)),h('span','',heiti(st[o.id])));tip.append(d)}
+  tip.hidden=false;const sb=svg.getBoundingClientRect(),cb=c.getBoundingClientRect(),px=sb.left-cb.left+geo.x(m),w=tip.offsetWidth;
+  let L=px+12;if(L+w>c.clientWidth-4)L=px-w-12;tip.style.left=Math.max(4,Math.min(L,c.clientWidth-w-4))+'px';tip.style.top=(sb.top-cb.top-tip.offsetHeight-4)+'px';
+ }
+ const hide=()=>{cur=null;tip.hidden=true;geo.hl.setAttribute('visibility','hidden')};
+ const step=r.q?3:1,snap=v=>Math.max(0,Math.min(48,Math.round(v/step)*step));
+ const onp=e=>{const bx=svg.getBoundingClientRect();show(snap((e.clientX-bx.left-geo.l)/(geo.W-geo.l-geo.rt)*48))};
+ svg.addEventListener('pointermove',onp);svg.addEventListener('pointerdown',onp);svg.addEventListener('pointerleave',hide);
+ svg.addEventListener('focus',()=>{if(svg.matches(':focus-visible'))show(n.m)});svg.addEventListener('blur',hide);
+ svg.addEventListener('keydown',e=>{const d={ArrowLeft:-step,ArrowRight:step}[e.key];if(d){e.preventDefault();show(snap((cur??n.m)+d))}else if(e.key==='Escape')hide()});
+ $('grid').append(c);return draw}
+const draws=R.map(card);
+
+function tafla(){const T=$('tafla');T.replaceChildren();const a=h('thead'),tr=h('tr');tr.append(h('th','','Ríkisstjórn'));
+ for(const r of R)tr.append(h('th','',r.t.replace(' ráðstöfunartekna á mann','').replace(' Seðlabankans','')+' ('+nu(r).m+' mán.)'));a.append(tr);const b=h('tbody');
+ for(const s of[...G.stjornir].reverse()){const q=h('tr');q.append(h('td','',heiti(s)));for(const r of R){const v=vid(r,s.id,nu(r).m);q.append(h('td','',v==null?'–':br(v,r)))}b.append(q)}
+ T.append(a,b);$('tcap').textContent='Breyting frá upphafi stjórnar, á sama tímapunkti og nýjasta tala núverandi stjórnar. Strik merkir að stjórnin sat skemur eða gögn vantar.'}
+const all=()=>draws.forEach(f=>f());all();tafla();
+sel.addEventListener('change',all);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;all()}});
+</script>
+</body>
+</html>

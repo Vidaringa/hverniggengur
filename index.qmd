@@ -53,7 +53,7 @@ rikisstjornir_tbl <- tibble(
     "Sjálfstæðisflokkur, Framsókn, Vinstri græn",
     "Sjálfstæðisflokkur, Framsókn, Vinstri græn",
     "Sjálfstæðisflokkur, Viðreisn, Björt framtíð",
-    "Sjálfstæðisflokkur, Framsókn, Viðreisn, Björt framtíð",
+    "Sjálfstæðisflokkur, Framsókn",
     "Sjálfstæðisflokkur, Framsókn",
     "Samfylkingin, Vinstri græn",
     "Sjálfstæðisflokkur, Samfylkingin",
@@ -67,7 +67,10 @@ rikisstjornir_tbl <- tibble(
   mutate(change_flag = government != lag(government, default = first(government))) |>
   mutate(period_group = cumsum(change_flag)) |>
   group_by(government, period_group) |>
-  mutate(new_name = paste0(government, "\n(", min(date), " – ", max(date), ")")) |>
+  mutate(
+    upphaf = min(date),
+    new_name = paste0(government, "\n(", min(date), " – ", max(date), ")")
+  ) |>
   ungroup() |>
   select(-c(change_flag, period_group))
 
@@ -84,10 +87,9 @@ vnv_tbl <- read_csv2("https://px.hagstofa.is:443/pxis/sq/d37f3711-20e0-47ef-924b
   pivot_longer(cols = -date)
 
 # Unemployment & employment
-vmsk_tbl <- read_csv2("https://px.hagstofa.is:443/pxis/sq/8b9531d3-8044-4da0-80c4-d3e25bda3de5") |>
-  set_names("date", "mannfjoldi", "atvinnulausir", "starfandi") |>
+vmsk_tbl <- read_csv2("data/vinnumarkadur.csv") |>
   transmute(
-    "Atvinnuleysi" = atvinnulausir / mannfjoldi,
+    "Atvinnuleysi" = atvinnulausir / vinnuafl,
     `Hlutfall starfandi` = starfandi / mannfjoldi,
     date = fix_date(date)
   ) |> 
@@ -112,7 +114,12 @@ data_m_tbl <-
     styrivextir_tbl
   ) |> 
   left_join(rikisstjornir_tbl, by = "date") |>
-  drop_na()
+  drop_na() |>
+  # Sleppa stjórn ef röðin nær ekki aftur að upphafi hennar
+  group_by(name, new_name) |>
+  filter(min(date) == upphaf) |>
+  ungroup() |>
+  select(-upphaf)
 ```
 
 ```{r plot}
@@ -282,5 +289,7 @@ fig
 ```
 
 ::: {style="color: #888; font-size: 0.8rem; margin-top: 1.5rem;"}
-**Heimild:** Hagstofa Íslands og Seðlabanki Íslands. Gögn eru mánaðarleg. Y-ásinn sýnir breytingu frá fyrsta mánuði hverrar ríkisstjórnar. Hámark 60 mánuðir.
+[Sjá núverandi ríkisstjórn borna saman við fyrri stjórnir](samanburdur.html)
+
+**Heimild:** Hagstofa Íslands og Seðlabanki Íslands. Gögn eru mánaðarleg. Y-ásinn sýnir breytingu frá fyrsta mánuði hverrar ríkisstjórnar. Hámark 60 mánuðir. Atvinnuleysi er hlutfall af vinnuafli. Ríkisstjórn er sleppt ef gögnin ná ekki aftur að upphafi hennar.
 :::
