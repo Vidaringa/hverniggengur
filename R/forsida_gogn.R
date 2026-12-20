@@ -1,6 +1,5 @@
-# Býr til samanburdur.html: núverandi ríkisstjórn borin saman við fyrri stjórnir.
-# Keyrt úr rót verkefnisins, á eftir R/uppfaera_gogn.R:
-#   Rscript R/samanburdur.R
+# Sækir og reiknar gögnin á forsíðunni. index.qmd keyrir þessa skrá og notar `gogn`.
+# Keyrið R/uppfaera_gogn.R fyrst til að uppfæra vexti og vinnumarkað.
 
 library(tidyverse)
 library(jsonlite)
@@ -18,14 +17,14 @@ arsfj <- function(x) make_date(str_sub(x, 1, 4), 3 * as.integer(str_sub(x, 6, 6)
 # Samfellt samstarf sömu flokka er ein stjórn, þótt skipt sé um forsætisráðherra.
 # Sigurður Ingi (2016) sat með Sjálfstæðisflokki og Framsókn og fellur því undir stjórnina frá 2013.
 stjornir <- tribble(
-  ~id,    ~upphaf,      ~flokkar,                                      ~radherrar,
-  "DO95", "1995-04-01", "Sjálfstæðisflokkur, Framsókn",                "Davíð, Halldór, Geir",
-  "GH07", "2007-05-01", "Sjálfstæðisflokkur, Samfylkingin",            "Geir",
-  "JS09", "2009-02-01", "Samfylkingin, Vinstri græn",                  "Jóhanna",
-  "SD13", "2013-05-01", "Sjálfstæðisflokkur, Framsókn",                "Sigmundur Davíð, Sigurður Ingi",
-  "BB17", "2017-01-01", "Sjálfstæðisflokkur, Viðreisn, Björt framtíð", "Bjarni",
-  "KJ17", "2017-11-01", "Sjálfstæðisflokkur, Framsókn, Vinstri græn",  "Katrín, Bjarni",
-  "KF24", "2024-12-01", "Samfylkingin, Viðreisn, Flokkur fólksins",    "Kristrún"
+  ~id,    ~upphaf,      ~flokkar,                                      ~radherrar,                       ~stutt,
+  "DO95", "1995-04-01", "Sjálfstæðisflokkur, Framsókn",                "Davíð, Halldór, Geir", "Davíð o.fl.",
+  "GH07", "2007-05-01", "Sjálfstæðisflokkur, Samfylkingin",            "Geir", "Geir",
+  "JS09", "2009-02-01", "Samfylkingin, Vinstri græn",                  "Jóhanna", "Jóhanna",
+  "SD13", "2013-05-01", "Sjálfstæðisflokkur, Framsókn",                "Sigmundur Davíð, Sigurður Ingi", "Sigmundur o.fl.",
+  "BB17", "2017-01-01", "Sjálfstæðisflokkur, Viðreisn, Björt framtíð", "Bjarni", "Bjarni",
+  "KJ17", "2017-11-01", "Sjálfstæðisflokkur, Framsókn, Vinstri græn",  "Katrín, Bjarni", "Katrín o.fl.",
+  "KF24", "2024-12-01", "Samfylkingin, Viðreisn, Flokkur fólksins",    "Kristrún", "Kristrún"
 ) |>
   mutate(upphaf = as.Date(upphaf), lok = lead(upphaf) - 1)
 
@@ -105,23 +104,27 @@ breyting <- imap_dfr(radir, function(r, nafn) {
 
 stopifnot(all(names(radir) %in% breyting$rod[breyting$id == "KF24"]))
 
+# Raunstaða yfir tíma ----
+visitala <- function(d) mutate(d, value = 100 * value / value[date == floor_date(max(stjornir$upphaf), "quarter")])
+
+timalina <- list(
+  verdlag      = vnv |> mutate(value = 100 * (value / lag(value, 12) - 1)),   # ársverðbólga
+  vextir       = vextir,
+  atvinnuleysi = atvinnuleysi,
+  starfandi    = starfandi,
+  kaupmattur   = visitala(kaupmattur),
+  vlf          = visitala(vlf)
+) |>
+  map(\(d) d |> drop_na() |> filter(date >= min(stjornir$upphaf)) |>
+        transmute(t = as.character(date), v = round(value, 2)) |> as.list())
+
 sidast <- imap(radir, ~ format(max(.x$gogn$date)))
 gogn <- list(
   stjornir = stjornir |> mutate(across(c(upphaf, lok), as.character)),
   sidast = sidast,
+  timalina = timalina,
   radir = breyting |> mutate(d = round(d, 3), stig = round(stig, 3)) |>
     group_by(rod) |> group_split() |>
     (\(x) set_names(x, map_chr(x, ~ .x$rod[1])))() |>
     map(\(x) split(select(x, m, d, stig), x$id) |> map(as.list))
 )
-
-sidumot <- read_file("R/samanburdur_mot.html")
-json <- toJSON(gogn, auto_unbox = TRUE, na = "null", digits = 6)
-write_file(str_replace(sidumot, fixed("/*GOGN*/null"), str_replace_all(json, fixed("\\"), "\\\\")), "samanburdur.html")
-
-# Yfirlit á skjá: staða hverrar stjórnar á sama tíma og sú núverandi er nú
-nu <- breyting |> filter(id == "KF24") |> group_by(rod) |> summarise(nu_m = max(m))
-breyting |> inner_join(nu, by = "rod") |> filter(m == nu_m) |>
-  transmute(rod, m, id, d = round(d, 2)) |> pivot_wider(names_from = id, values_from = d) |> print(width = 200)
-print(unlist(sidast))
-print(breyting |> filter(id == "KF24") |> group_by(rod) |> summarise(fyrst = first(stig), sidast = last(stig), haest = max(d), laegst = min(d)))

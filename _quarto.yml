@@ -1,16 +1,16 @@
 project:
   type: website
   output-dir: docs
-  resources:
-    - samanburdur.html
+  render:
+    - index.qmd
 
 website:
   title: "Hvernig gengur?"
   navbar: false
+  search: false
 
 format:
   html:
-    theme: cosmo
+    theme: none
     css: styles.css
     toc: false
-    self-contained: true
