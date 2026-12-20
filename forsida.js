@@ -25,11 +25,12 @@ const endar = s => { if (!s.lok) return null; const d = new Date(s.lok); d.setUT
 const ar = s => { const a = s.upphaf.slice(0, 4), b = endar(s)?.slice(0, 4); return !b ? a + '–' : a === b ? a : a + '–' + b; };
 const nu = r => { const s = G.radir[r.k][NU]; return {m: s.m.at(-1), d: s.d.at(-1), a: s.stig[0], b: s.stig.at(-1)}; };
 const gildi = (r, id, m) => { const s = G.radir[r.k][id], i = s ? s.m.indexOf(m) : -1; return i < 0 ? null : s.d[i]; };
-const litur = id => id === NU ? 'var(--now)' : id === val ? 'var(--cmp)' : 'var(--ctx)';
+const litur = id => `var(--${id})`;   // fastur litur hverrar stjórnar, skilgreindur í styles.css
+const dofi = id => val && id !== val && id !== NU ? .2 : 1;
 const lina = (xs, ys) => xs.map((x, i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + ys[i].toFixed(1)).join('');
 const merki = (a, b) => { const raw = (b - a) / 5, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw), o = []; for (let t = Math.ceil(a / s - 1e-9) * s; t <= b + 1e-9; t += s) o.push(+t.toFixed(6)); return o; };
 
-let r = R[0], syn = 'sam', val = 'KJ17', man = null, geo = null;
+let r = R[0], syn = 'sam', val = null, man = null, geo = null;
 
 // Inngangur ----
 {
@@ -74,17 +75,17 @@ function samanburdur() {
   for (const m of [0, 12, 24, 36, 48]) c.g.append(el('text', {x: x(m), y: c.H - c.b + 20, 'text-anchor': 'middle'}, m));
   c.g.append(el('text', {x: (c.l + c.W - c.rt) / 2, y: c.H - 4, 'text-anchor': 'middle'}, 'Mánuðir í embætti'));
   const rada = id => id === NU ? 2 : id === val ? 1 : 0, ids = Object.keys(S).sort((a, b) => rada(a) - rada(b));
-  for (const id of ids) c.g.append(el('path', {d: lina(S[id].m.map(x), S[id].d.map(c.y)), fill: 'none', stroke: litur(id), 'stroke-width': id === NU ? 3.5 : id === val ? 2.5 : 1.75, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
+  for (const id of ids) c.g.append(el('path', {d: lina(S[id].m.map(x), S[id].d.map(c.y)), fill: 'none', stroke: litur(id), opacity: dofi(id), 'stroke-width': id === NU ? 4 : id === val ? 3 : 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
   // Nöfn við línuenda: í hægri spássíu ef stjórnin sat nær allt tímabilið, annars við endapunktinn
   const haegri = ids.filter(id => S[id].m.at(-1) >= 40).map(id => ({id, x: x(S[id].m.at(-1)), y0: c.y(S[id].d.at(-1))})).sort((a, b) => a.y0 - b.y0);
   haegri.forEach((o, i) => { o.y = i ? Math.max(o.y0, haegri[i - 1].y + 17) : o.y0; });
   for (let i = haegri.length - 1, max = c.H - c.b - 4; i >= 0; i--, max = haegri[i + 1].y - 17) haegri[i].y = Math.min(haegri[i].y, max);
   const X = c.W - c.rt + 14;
-  for (const o of haegri) c.g.append(el('path', {d: `M${o.x + 3} ${o.y0}L${X - 4} ${o.y}`, stroke: 'var(--axis)', fill: 'none'}), el('text', {x: X, y: o.y + 4, class: 'm' + (rada(o.id) ? ' s' : '')}, st[o.id].stutt));
+  for (const o of haegri) c.g.append(el('path', {d: `M${o.x + 3} ${o.y0}L${X - 4} ${o.y}`, stroke: litur(o.id), opacity: .5 * dofi(o.id), fill: 'none'}), el('text', {x: X, y: o.y + 4, opacity: Math.max(.5, dofi(o.id)), class: 'm' + (rada(o.id) ? ' s' : '')}, st[o.id].stutt));
   for (const id of ids) {
     const s = S[id], m = s.m.at(-1); if (m >= 40 || (id === 'BB17' && id !== val)) continue;
     const upp = s.d.at(-1) >= s.d[Math.max(0, s.d.length - 4)], yy = c.y(s.d.at(-1)) + (id === NU && !upp ? 22 : id === NU ? -12 : 4);
-    c.g.append(el('text', {x: x(m) + (id === NU ? 2 : 8), y: Math.max(14, yy), class: 'm' + (rada(id) ? ' s' : '')}, st[id].stutt + (id === NU ? ' ' + br(s.d.at(-1), r) : '')));
+    c.g.append(el('text', {x: x(m) + (id === NU ? 2 : 8), y: Math.max(14, yy), opacity: Math.max(.5, dofi(id)), class: 'm' + (rada(id) ? ' s' : '')}, st[id].stutt + (id === NU ? ' ' + br(s.d.at(-1), r) : '')));
   }
   c.g.append(el('circle', {cx: x(n.m), cy: c.y(n.d), r: 5.5, fill: 'var(--now)', stroke: 'var(--surface)', 'stroke-width': 2}));
   const hl = el('line', {y1: c.t, y2: c.H - c.b, stroke: 'var(--ink2)', visibility: 'hidden'}), punktar = el('g'); c.g.append(hl, punktar);
@@ -94,7 +95,7 @@ function samanburdur() {
     fra: px => Math.max(0, Math.min(HAMARK, Math.round((px - c.l) / (c.W - c.l - c.rt) * HAMARK / skref) * skref)),
     syna(m) {
       hl.setAttribute('visibility', m == null ? 'hidden' : 'visible'); punktar.replaceChildren();
-      if (m != null) { hl.setAttribute('x1', x(m)); hl.setAttribute('x2', x(m)); for (const id of ids) { const v = gildi(r, id, m); if (v != null) punktar.append(el('circle', {cx: x(m), cy: c.y(v), r: 4, fill: litur(id), stroke: 'var(--surface)', 'stroke-width': 1.5})); } }
+      if (m != null) { hl.setAttribute('x1', x(m)); hl.setAttribute('x2', x(m)); for (const id of ids) { const v = gildi(r, id, m); if (v != null) punktar.append(el('circle', {cx: x(m), cy: c.y(v), r: 4, fill: litur(id), opacity: dofi(id), stroke: 'var(--surface)', 'stroke-width': 1.5})); } }
       listi(m ?? n.m);
     },
     naest(m, py) { let b = null; for (const id of ids) { const v = gildi(r, id, m); if (v == null || id === NU) continue; const d = Math.abs(c.y(v) - py); if (d < 24 && (!b || d < b.d)) b = {id, d}; } return b?.id; }
@@ -107,19 +108,19 @@ function samanburdur() {
 function listi(m) {
   const S = G.radir[r.k], alls = Object.values(S).flatMap(s => s.d), lo = Math.min(0, ...alls), hi = Math.max(0, ...alls), pc = v => v / (hi - lo) * 100, nl = -pc(lo);
   $('rodtitill').textContent = m === 0 ? 'Við upphaf' : 'Eftir ' + m + (m % 10 === 1 && m !== 11 ? ' mánuð' : ' mánuði') + ' í embætti';
-  $('rodskyring').textContent = 'Færðu bendilinn yfir grafið til að skipta um mánuð. Smelltu á stjórn til að lita hana.';
+  $('rodskyring').textContent = 'Færðu bendilinn yfir grafið til að skipta um mánuð. Smelltu á stjórn til að draga hana fram.';
   const L = G.stjornir.map(s => ({s, v: gildi(r, s.id, m)})).sort((a, b) => (b.v ?? -1e9) - (a.v ?? -1e9) || (a.s.upphaf < b.s.upphaf ? 1 : -1));
   fylla(L.map(({s, v}) => {
     const b = rod(s); b.append(h('span', 'g', v == null ? (!S[s.id] ? 'Gögn vantar' : s.id === NU ? 'Ekki komið' : 'Sat skemur') : br(v, r)));
     if (v == null) { b.classList.add('tom'); return b; }
     const t = h('span', 'braut'), i = h('i', v < 0 ? 'neg' : ''), u = h('u'); u.style.left = nl + '%';
-    i.style.cssText = `left:${v < 0 ? nl + pc(v) : nl}%;width:${Math.abs(pc(v))}%;background:${litur(s.id)}`; t.append(i, u); b.append(t); return b;
+    i.style.cssText = `left:${v < 0 ? nl + pc(v) : nl}%;width:${Math.abs(pc(v))}%;background:${litur(s.id)};opacity:${Math.max(.35, dofi(s.id))}`; t.append(i, u); b.append(t); return b;
   }));
 }
 function fylla(b) { const f = document.activeElement?.dataset?.id; $('listi').replaceChildren(...b); if (f) $('listi').querySelector(`[data-id="${f}"]`)?.focus(); }
 function rod(s) {
   const b = h('button', 'lina'); b.type = 'button'; b.dataset.id = s.id; b.title = s.flokkar; b.setAttribute('aria-pressed', s.id === val);
-  const n = h('span', 'h', s.radherrar + ' '); n.append(h('span', '', ar(s))); b.append(n);
+  const n = h('span', 'h'), l = h('i', 'l'); if (G.radir[r.k][s.id] || syn === 'tim') { l.style.background = litur(s.id); n.append(l); } n.append(s.radherrar + ' ', h('span', '', ar(s))); b.append(n);
   b.onclick = () => { if (s.id !== NU) { val = val === s.id ? null : s.id; teikna(); } }; return b;
 }
 
@@ -138,7 +139,7 @@ function timalina() {
   });
   yas(c, r.te, lo <= 0);
   const bil = (c.W < 560 ? 10 : 5); for (let a = Math.ceil(fyrst / bil) * bil; a <= sidast; a += bil) c.g.append(el('text', {x: x(a), y: c.H - c.b + 20, 'text-anchor': 'middle'}, a));
-  for (const o of B) { const I = T.map((t, i) => i).filter(i => T[i] >= o.a - 1e-6 && T[i] <= o.b + 1e-6); c.g.append(el('path', {d: lina(I.map(i => x(T[i])), I.map(i => c.y(D.v[i]))), fill: 'none', stroke: o.s.id === NU || o.s.id === val ? litur(o.s.id) : 'var(--ink2)', 'stroke-width': o.s.id === NU ? 3 : 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'})); }
+  for (const o of B) { const I = T.map((t, i) => i).filter(i => T[i] >= o.a - 1e-6 && T[i] <= o.b + 1e-6); c.g.append(el('path', {d: lina(I.map(i => x(T[i])), I.map(i => c.y(D.v[i]))), fill: 'none', stroke: litur(o.s.id), opacity: dofi(o.s.id), 'stroke-width': o.s.id === NU || o.s.id === val ? 3.5 : 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'})); }
   const hl = el('line', {y1: c.t, y2: c.H - c.b, stroke: 'var(--ink2)', visibility: 'hidden'}), pt = el('circle', {r: 5, stroke: 'var(--surface)', 'stroke-width': 2}), tx = el('text', {class: 'm s'}); c.g.append(hl, pt, tx);
   const iStj = i => B.findLast(o => T[i] >= o.a - 1e-6)?.s.id;
   geo = {
@@ -147,7 +148,7 @@ function timalina() {
     syna(i) {
       const j = i ?? T.length - 1, X = x(T[j]), Y = c.y(D.v[j]);
       hl.setAttribute('visibility', i == null ? 'hidden' : 'visible'); hl.setAttribute('x1', X); hl.setAttribute('x2', X);
-      pt.setAttribute('cx', X); pt.setAttribute('cy', Y); const id = iStj(j); pt.setAttribute('fill', id === NU || id === val ? litur(id) : 'var(--ink2)');
+      pt.setAttribute('cx', X); pt.setAttribute('cy', Y); const id = iStj(j); pt.setAttribute('fill', litur(id));
       const v = X > c.W * .6; tx.setAttribute('x', X + (v ? -10 : 10)); tx.setAttribute('text-anchor', v ? 'end' : 'start'); tx.setAttribute('y', Math.max(c.t + 14, Y - 14));
       tx.textContent = (i == null ? '' : dags(D.t[j], r.q) + ': ') + tala(D.v[j], r.n) + r.te;
     },
@@ -155,7 +156,7 @@ function timalina() {
   };
   $('titill').textContent = r.tt || r.t; $('undirtitill').textContent = r.tl + '.';
   $('graf').setAttribute('aria-label', `${r.tt || r.t} frá ${D.t[0].slice(0, 4)}. Nýjasta gildi ${tala(D.v.at(-1), r.n)}${r.te}. Örvalyklar færa tímann.`);
-  $('rodtitill').textContent = 'Frá upphafi til loka stjórnar'; $('rodskyring').textContent = 'Smelltu á stjórn til að lita hana á tímalínunni.';
+  $('rodtitill').textContent = 'Frá upphafi til loka stjórnar'; $('rodskyring').textContent = 'Smelltu á stjórn til að draga hana fram.';
   fylla([...G.stjornir].reverse().map(s => {
     const b = rod(s), I = T.map((t, i) => i).filter(i => T[i] >= fra(s) - 1e-6 && T[i] < til(s) - 1e-6);
     const vantar = !I.length || T[0] > fra(s) + 1e-6;
@@ -175,7 +176,7 @@ document.querySelectorAll('.rofi button').forEach(b => b.onclick = () => { syn =
   const faera = e => { man = geo.fra(stad(e)[0]); geo.syna(man); };
   g.addEventListener('pointermove', faera); g.addEventListener('pointerdown', faera);
   g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { man = null; geo.syna(null); } });
-  g.addEventListener('click', e => { const [x, y] = stad(e), id = geo.naest(geo.fra(x), y); if (id) { val = id; teikna(); } });
+  g.addEventListener('click', e => { const [x, y] = stad(e), id = geo.naest(geo.fra(x), y); const nytt = id && id !== val ? id : null; if (nytt !== val) { val = nytt; teikna(); } });
   g.addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); man = Math.max(0, Math.min(geo.max, (man ?? geo.sjalf) + d * geo.skref)); geo.syna(man); } else if (e.key === 'Escape') { man = null; geo.syna(null); } });
 }
 
